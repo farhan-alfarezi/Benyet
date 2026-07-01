@@ -1,0 +1,75 @@
+let gallery = JSON.parse(localStorage.getItem("gallery")) || [];
+
+function save(){
+localStorage.setItem("gallery",JSON.stringify(gallery));
+}
+
+function render(){
+
+const box=document.getElementById("gallery");
+box.innerHTML="";
+
+gallery.forEach((item,index)=>{
+
+let div=document.createElement("div");
+div.className="card";
+
+let media="";
+
+if(item.type.startsWith("image")){
+media=`<img src="${item.data}">`;
+}else{
+media=`<video controls src="${item.data}"></video>`;
+}
+
+div.innerHTML=`
+<h3>${item.title}</h3>
+${media}
+<button class="delete" onclick="hapus(${index})">Hapus</button>
+`;
+
+box.appendChild(div);
+
+});
+
+}
+
+function uploadMedia(){
+
+let file=document.getElementById("file").files[0];
+let title=document.getElementById("title").value;
+
+if(!file){
+alert("Pilih file dulu!");
+return;
+}
+
+let reader=new FileReader();
+
+reader.onload=function(e){
+
+gallery.push({
+title:title,
+type:file.type,
+data:e.target.result
+});
+
+save();
+render();
+
+document.getElementById("title").value="";
+document.getElementById("file").value="";
+
+}
+
+reader.readAsDataURL(file);
+
+}
+
+function hapus(index){
+gallery.splice(index,1);
+save();
+render();
+}
+
+render();
